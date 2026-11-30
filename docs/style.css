@@ -1,0 +1,4 @@
+html{overflow-x:hidden}body{font:16px/1.55 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem;color:#1b1b1b;background:#fff}
+@media(prefers-color-scheme:dark){body{color:#e8e8e8;background:#141414}a{color:#8ab4ff}th,td{border-color:#444!important}}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.9rem}th,td{border:1px solid #ccc;padding:.3rem .5rem;vertical-align:top;text-align:left}
+pre,code{background:rgba(127,127,127,.15);border-radius:4px}pre{padding:.6rem;overflow-x:auto}code{padding:0 .2em}

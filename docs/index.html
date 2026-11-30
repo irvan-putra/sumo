@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>sumo</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<h1 id="sumo">sumo</h1>
+<p>A CLI that deploys a project onto <a href="https://sumopod.com/">Sumopod</a> infrastructure: run <code>sumo up</code> in a project folder and get a live URL.</p>
+<p>Live page: <a href="https://vanipy.com/sumo/">https://vanipy.com/sumo/</a></p>
+<h2 id="status">Status</h2>
+<ul>
+<li>Concept stage. Research on what Sumopod offers and how a CLI could deploy to it: <a href="#sumopod-as-the-backend">docs/recommendation.md</a>.</li>
+<li>Prior art (open-source deploy tools, for reference): <a href="#prior-art-open-source-deploy-tools">docs/candidates.md</a>.</li>
+<li>Code: only a stub. <code>sumo up</code> prints that it is not implemented. Nothing deploys yet.</li>
+<li>Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.</li>
+</ul>
+<pre><code>go run ./cmd/sumo version
+go run ./cmd/sumo up      # not implemented yet
+</code></pre>
+<h2 id="license">License</h2>
+<p>AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. Source: <a href="https://github.com/irvan-putra/sumo">github.com/irvan-putra/sumo</a>.</p>
+<h1 id="sumopod-as-the-backend">Sumopod as the backend</h1>
+<p>Written 30 Nov 2026 from Sumopod's public docs. Not a tested result, and not yet confirmed by Irvan.</p>
+<h2 id="what-sumopod-offers-documented">What Sumopod offers (documented)</h2>
+<p>Source: <a href="https://docs.sumopod.com/introduction">https://docs.sumopod.com/introduction</a></p>
+<ul>
+<li>Account by Google or email code. Billing is a prepaid balance topped up from the dashboard (presets 50.000, 100.000, 200.000).</li>
+<li><strong>Apps (Services)</strong>: pick a template, a name, a region and a package, review the cost, click Deploy. Templates seen in the docs: n8n, Hermes, QwenPaw. Reached afterwards at a service URL.</li>
+<li><strong>VPS</strong>: IP, username and password, reachable by SSH or a web console.</li>
+<li>Also listed: AI (OpenAI-compatible API with keys), databases, email SMTP, domains, object storage, "API services".</li>
+</ul>
+<p>Source: <a href="https://docs.sumopod.com/guides/services/configure-app">https://docs.sumopod.com/guides/services/configure-app</a></p>
+<ul>
+<li>An existing app has a Configuration tab where the Docker image/version and the environment variables can be edited, and a "Recent Deployments" history. Both edits are flagged "Advanced users only".</li>
+</ul>
+<h2 id="what-i-could-not-find">What I could not find</h2>
+<ul>
+<li>A public API or CLI for creating or updating Apps or VPS. The public docs describe the dashboard only. A page at <a href="https://api-services-docs.sumopod.com/">https://api-services-docs.sumopod.com/</a> exists, but it did not render in my fetch, so I do not know what it covers (unverified).</li>
+<li>Whether Sumopod's terms allow driving the dashboard automatically. Terms page: <a href="https://sumopod.com/terms">https://sumopod.com/terms</a> (not reviewed for this).</li>
+<li>Whether Apps can run an arbitrary Docker image or only template images.</li>
+</ul>
+<h2 id="three-ways-a-cli-could-deploy-to-sumopod">Three ways a CLI could deploy to Sumopod</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>How</th>
+<th>Works today</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. VPS + SSH</td>
+<td>Buy a Sumopod VPS once. <code>sumo init</code> installs Docker and a reverse proxy. <code>sumo up</code> builds and ships over SSH.</td>
+<td>Yes, uses only documented access</td>
+<td>Costs a VPS; Sumopod is then just the host, so little is Sumopod-specific</td>
+</tr>
+<tr class="even">
+<td>2. Apps via the dashboard's own web API</td>
+<td>Drive whatever the dashboard calls to set the Docker image and env vars, then redeploy</td>
+<td>Unknown, needs inspection while signed in</td>
+<td>Undocumented, can break without notice, terms unchecked</td>
+</tr>
+<tr class="odd">
+<td>3. An official Sumopod API/CLI</td>
+<td>Sumopod exposes deploy endpoints and tokens</td>
+<td>Not found</td>
+<td>Depends on Sumopod</td>
+</tr>
+</tbody>
+</table>
+<h2 id="recommendation">Recommendation</h2>
+<p>Build a thin CLI in Go and start with <strong>route 1</strong>, because it needs nothing that Sumopod has not documented. Keep the backend behind one interface so route 2 or 3 can be added if an API turns out to exist.</p>
+<p>Proposed commands: <code>sumo init &lt;host&gt;</code>, <code>sumo up</code>, <code>sumo logs</code>, <code>sumo ls</code>, <code>sumo rm</code>. Builds: <a href="https://github.com/railwayapp/railpack">Railpack</a> (MIT) when there is no Dockerfile. On the server: Docker plus a reverse proxy; Dokku (MIT) is the ready-made option, see <a href="#prior-art-open-source-deploy-tools">candidates.md</a>. Go and the command names are suggestions, not decisions.</p>
+<p>Forking an open-source platform (Coolify, Dokploy, CapRover) is not recommended: they are dashboards and control planes, and the CLI is the part that is missing. Reasons and numbers are in <a href="#prior-art-open-source-deploy-tools">candidates.md</a>.</p>
+<h2 id="open-questions-for-irvan">Open questions for Irvan</h2>
+<ol>
+<li>Does he have a Sumopod account and balance, and is a test VPS or App approved as spend?</li>
+<li>VPS (route 1) or Apps (route 2)? Apps looks closer to "just <code>sumo up</code>" but nothing documented supports it.</li>
+<li>Is it acceptable to inspect the dashboard's own web calls from a signed-in account, after checking Sumopod's terms, to learn whether route 2 is possible?</li>
+<li>License (AGPL-3.0 now), language (Go) and command name (<code>sumo up</code>).</li>
+</ol>
+<h1 id="prior-art-open-source-deploy-tools">Prior art: open-source deploy tools</h1>
+<p>Checked 30 Nov 2026. Numbers come from the GitHub API on that day; "commits, last 30 days" counts commits since 31 Oct 2026 on the default branch. Stars and activity change daily.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Coolify</th>
+<th>Dokploy</th>
+<th>CapRover</th>
+<th>Dokku</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Repo</td>
+<td><a href="https://github.com/coollabsio/coolify">coollabsio/coolify</a></td>
+<td><a href="https://github.com/Dokploy/dokploy">Dokploy/dokploy</a></td>
+<td><a href="https://github.com/caprover/caprover">caprover/caprover</a></td>
+<td><a href="https://github.com/dokku/dokku">dokku/dokku</a></td>
+</tr>
+<tr class="even">
+<td>Stars / forks</td>
+<td>67.3k / 6.1k</td>
+<td>38.8k / 3.2k</td>
+<td>15.2k / 1.0k</td>
+<td>32.2k / 2.1k</td>
+</tr>
+<tr class="odd">
+<td>Created</td>
+<td>Jan 2021</td>
+<td>Apr 2024</td>
+<td>Oct 2017</td>
+<td>Jun 2013</td>
+</tr>
+<tr class="even">
+<td>Latest release</td>
+<td>v4.7.10 (28 Nov 2026)</td>
+<td>v0.31.6 (30 Nov 2026)</td>
+<td>v1.16.1 (18 Nov 2026)</td>
+<td>v0.38.34 (30 Oct 2026)</td>
+</tr>
+<tr class="odd">
+<td>Commits, last 30 days</td>
+<td>620</td>
+<td>364</td>
+<td>49</td>
+<td>285</td>
+</tr>
+<tr class="even">
+<td>Open issues (GitHub count, includes PRs)</td>
+<td>46</td>
+<td>819</td>
+<td>178</td>
+<td>22</td>
+</tr>
+<tr class="odd">
+<td>License</td>
+<td>Apache-2.0</td>
+<td>Apache-2.0 with a carve-out, see below</td>
+<td>Apache-2.0 (file header; GitHub shows "Other")</td>
+<td>MIT</td>
+</tr>
+<tr class="even">
+<td>Main language</td>
+<td>PHP</td>
+<td>TypeScript</td>
+<td>TypeScript</td>
+<td>Go (plus shell plugins)</td>
+</tr>
+<tr class="odd">
+<td>Stack</td>
+<td>Laravel, Livewire, Postgres, Redis, Docker</td>
+<td>Next.js, tRPC, Drizzle, dockerode, ssh2</td>
+<td>Node, Docker Swarm, nginx</td>
+<td>Docker, buildpacks, git push</td>
+</tr>
+<tr class="even">
+<td>UI</td>
+<td>Web dashboard</td>
+<td>Web dashboard</td>
+<td>Web dashboard + CLI</td>
+<td>CLI only (plugins add more)</td>
+</tr>
+<tr class="odd">
+<td>Multi-server</td>
+<td>Yes, over SSH</td>
+<td>Yes (Docker Swarm, remote servers)</td>
+<td>Yes (Swarm)</td>
+<td>Single host by design</td>
+</tr>
+<tr class="even">
+<td>Has CLI/API</td>
+<td>OpenAPI file in repo; separate Go CLI (<a href="https://github.com/coollabsio/coolify-cli">coolify-cli</a>, MIT)</td>
+<td>OpenAPI file in repo; separate CLI (<a href="https://github.com/Dokploy/cli">Dokploy/cli</a>, MIT)</td>
+<td><code>caprover</code> CLI</td>
+<td>The CLI is the product</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fork-ability-notes">Fork-ability notes</h2>
+<p>The question was whether to fork one of these instead of writing a CLI. The answer is no, see <a href="#sumopod-as-the-backend">recommendation.md</a>.</p>
+<ul>
+<li><strong>Coolify</strong>: Apache-2.0, nothing the README says is paywalled ("Nothing is locked behind a paywall"). Biggest community, 360+ one-click services. But it is a large Laravel/Livewire app that changes about 20 commits a day. A fork would fall behind or turn into a permanent rebase.</li>
+<li><strong>Dokploy</strong>: root <code>LICENSE.MD</code> is Apache-2.0 except any <code>/proprietary</code> directory, which is under a separate "source available" license that bars production use without a commercial agreement. I saw no <code>proprietary</code> directory at the repo root, <code>apps/</code> or <code>apps/dokploy/</code> on 30 Nov; I did not search deeper, so that is <strong>unverified</strong>. The repo also has a <code>TERMS_AND_CONDITIONS.md</code> I did not read. A company-run project with a stated carve-out is the riskiest base to fork.</li>
+<li><strong>CapRover</strong>: Apache-2.0, mature, but only 49 commits in 30 days and a Swarm + nginx design from 2017. A fork would inherit that age.</li>
+<li><strong>Dokku</strong>: MIT, tiny, CLI-first, closest to the <code>sumo up</code> idea ("Docker powered mini-Heroku", its README says). Single host only. Plugins are the extension point, so forking is rarely needed.</li>
+</ul>
+<h2 id="building-blocks-if-building">Building blocks if building</h2>
+<ul>
+<li><a href="https://github.com/railwayapp/railpack">Railpack</a>: MIT, Go, builds an image from source with no Dockerfile. 1.3k stars, pushed 30 Nov 2026.</li>
+<li><a href="https://github.com/railwayapp/nixpacks">Nixpacks</a>: MIT, Rust, 3.6k stars, last push 2 Oct 2026 (quieter than Railpack).</li>
+<li><a href="https://github.com/basecamp/kamal">Kamal</a>: MIT, Ruby, 14.8k stars. Deploys containers over SSH with zero-downtime proxying, no control plane. A good reference for the "no dashboard" approach.</li>
+<li><a href="https://github.com/piku/piku">piku</a>: MIT, Python, 6.6k stars, git push to a plain Linux box, last push 4 Sep 2026.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://api.github.com/repos/coollabsio/coolify">https://api.github.com/repos/coollabsio/coolify</a> , /Dokploy/dokploy , /caprover/caprover , /dokku/dokku (stars, forks, license field, language, dates), plus <code>/releases/latest</code> and <code>/commits?since=2026-10-31</code> for each</li>
+<li><a href="https://raw.githubusercontent.com/coollabsio/coolify/v4.x/TECH_STACK.md">https://raw.githubusercontent.com/coollabsio/coolify/v4.x/TECH_STACK.md</a> and <code>composer.json</code></li>
+<li><a href="https://raw.githubusercontent.com/coollabsio/coolify/v4.x/README.md">https://raw.githubusercontent.com/coollabsio/coolify/v4.x/README.md</a></li>
+<li><a href="https://raw.githubusercontent.com/Dokploy/dokploy/canary/LICENSE.MD">https://raw.githubusercontent.com/Dokploy/dokploy/canary/LICENSE.MD</a> , <code>LICENSE_PROPRIETARY.md</code>, <code>README.md</code>, <code>apps/dokploy/package.json</code></li>
+<li><a href="https://raw.githubusercontent.com/caprover/caprover/master/README.md">https://raw.githubusercontent.com/caprover/caprover/master/README.md</a> and <code>LICENSE</code></li>
+<li><a href="https://raw.githubusercontent.com/dokku/dokku/master/README.md">https://raw.githubusercontent.com/dokku/dokku/master/README.md</a></li>
+<li>GitHub API for railpack, nixpacks, kamal, piku, coolify-cli, Dokploy/cli</li>
+</ul>
+<p>Not verified: real-world deploy speed of any of these, Coolify's build tool defaults, Dokploy's build tool list.</p>
+<hr />
+<p>Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.</p>
+</body>
+</html>
