@@ -1,6 +1,6 @@
 # Sumopod as the backend
 
-Written 30 Nov 2026 from Sumopod's public docs. Not a tested result, and not yet confirmed by Irvan.
+Written 30 Nov 2026 from Sumopod's public docs. Route 1 was chosen by Irvan; the code for it exists but has not been run on a real server.
 
 ## What Sumopod offers (documented)
 

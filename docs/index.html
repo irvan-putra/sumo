@@ -21,18 +21,23 @@
 <p>Live page: <a href="https://vanipy.com/sumo/">https://vanipy.com/sumo/</a></p>
 <h2 id="status">Status</h2>
 <ul>
-<li>Concept stage. Research on what Sumopod offers and how a CLI could deploy to it: <a href="#sumopod-as-the-backend">docs/recommendation.md</a>.</li>
+<li>Early stage. Research on what Sumopod offers and how a CLI could deploy to it: <a href="#sumopod-as-the-backend">docs/recommendation.md</a>.</li>
 <li>Prior art (open-source deploy tools, for reference): <a href="#prior-art-open-source-deploy-tools">docs/candidates.md</a>.</li>
-<li>Code: only a stub. <code>sumo up</code> prints that it is not implemented. Nothing deploys yet.</li>
+<li>Code (v0.1.0): the SSH backend is written and unit-tested with a fake server connection. It has <strong>not</strong> been run against a real server yet, so treat every command as untested until it has.</li>
 <li>Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.</li>
 </ul>
-<pre><code>go run ./cmd/sumo version
-go run ./cmd/sumo up      # not implemented yet
+<h2 id="use-planned-flow">Use (planned flow)</h2>
+<pre><code>go build -o sumo ./cmd/sumo
+sumo init root@&lt;vps-ip&gt;          # installs Docker, Caddy, BuildKit, Railpack on the VPS; writes sumo.json
+sumo up                          # packs this folder, builds, swaps the container, prints the URL
+sumo logs -f | sumo ls | sumo rm
 </code></pre>
+<p>How <code>sumo up</code> works: it uploads the folder over ssh, builds with the folder's Dockerfile or else with <a href="https://railpack.com/">Railpack</a>, starts the new container next to the old one, rolls back if it does not stay running, then adds a Caddy route so the app is served over HTTPS at <code>&lt;name&gt;.&lt;ip-with-dashes&gt;.sslip.io</code> (or <code>&lt;name&gt;.&lt;your-domain&gt;</code> with <code>--domain</code>). Auth is whatever your <code>ssh</code> already does. Apps must listen on <code>$PORT</code> (default 3000).</p>
+<p>Known limits: one server, no zero-downtime guarantee beyond the quick swap, no env file support yet (<code>--env K=V</code> only), the default sslip.io hostnames depend on a shared public DNS service, and Railpack's local-image output on the server is assumed from its docs, not yet confirmed.</p>
 <h2 id="license">License</h2>
 <p>AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. Source: <a href="https://github.com/irvan-putra/sumo">github.com/irvan-putra/sumo</a>.</p>
 <h1 id="sumopod-as-the-backend">Sumopod as the backend</h1>
-<p>Written 30 Nov 2026 from Sumopod's public docs. Not a tested result, and not yet confirmed by Irvan.</p>
+<p>Written 30 Nov 2026 from Sumopod's public docs. Route 1 was chosen by Irvan; the code for it exists but has not been run on a real server.</p>
 <h2 id="what-sumopod-offers-documented">What Sumopod offers (documented)</h2>
 <p>Source: <a href="https://docs.sumopod.com/introduction">https://docs.sumopod.com/introduction</a></p>
 <ul>
