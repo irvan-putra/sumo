@@ -4,13 +4,6 @@ A CLI that deploys a project onto [Sumopod](https://sumopod.com/) infrastructure
 
 Live page: https://vanipy.com/sumo/
 
-## Status
-
-- Early stage. Research on what Sumopod offers and how a CLI could deploy to it: [docs/recommendation.md](docs/recommendation.md).
-- Prior art (open-source deploy tools, for reference): [docs/candidates.md](docs/candidates.md).
-- Code (v0.1.0): the SSH backend is written and unit-tested with a fake server connection. It has **not** been run against a real server yet, so treat every command as untested until it has.
-- Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.
-
 ## Use (planned flow)
 
 ```
@@ -32,3 +25,14 @@ AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. E
 ---
 
 Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
+
+
+## Roadmap
+
+### Status
+
+
+- Early stage. Research on what Sumopod offers and how a CLI could deploy to it: [docs/recommendation.md](docs/recommendation.md).
+- Prior art (open-source deploy tools, for reference): [docs/candidates.md](docs/candidates.md).
+- Code (v0.1.0): the SSH backend is written and unit-tested with a fake server connection. It has **not** been run against a real server yet, so treat every command as untested until it has.
+- Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.
