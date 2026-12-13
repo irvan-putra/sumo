@@ -18,15 +18,6 @@ How `sumo up` works: it uploads the folder over ssh, builds with the folder's Do
 Known limits: one server, no zero-downtime guarantee beyond the quick swap, no env file support yet (`--env K=V` only), the default sslip.io hostnames depend on a shared public DNS service, and Railpack's local-image output on the server is assumed from its docs, not yet confirmed.
 
 
-## License
-
-AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. Easy to change while the repo is small.
-
----
-
-Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
-
-
 ## Roadmap
 
 ### Status
@@ -36,3 +27,12 @@ Built with AI assistance (Instinct and others). Not everything has been reviewed
 - Prior art (open-source deploy tools, for reference): [docs/candidates.md](docs/candidates.md).
 - Code (v0.1.0): the SSH backend is written and unit-tested with a fake server connection. It has **not** been run against a real server yet, so treat every command as untested until it has.
 - Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.
+
+## License
+
+AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. Easy to change while the repo is small.
+
+---
+
+Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
+
