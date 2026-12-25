@@ -1,5 +1,4 @@
-// sumo deploys a project to a Sumopod VPS over SSH. Early and untested on a
-// real server: see docs/recommendation.md.
+// sumo deploys a project to a Sumopod VPS over SSH.
 package main
 
 import (
