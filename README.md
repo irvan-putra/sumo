@@ -28,6 +28,8 @@ Known limits: one server, no zero-downtime guarantee beyond the quick swap, no e
 - Code (v0.1.0): the SSH backend is written and unit-tested with a fake server connection. It has **not** been run against a real server yet, so treat every command as untested until it has.
 - Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.
 
+- [#1 Run sumo against a real server once, and keep the transcript](https://github.com/irvan-putra/sumo/issues/1)
+
 ## License
 
 AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. Easy to change while the repo is small.
@@ -35,4 +37,3 @@ AGPL-3.0, following Irvan's stated preference for strong copyleft on new work. E
 ---
 
 Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
-
