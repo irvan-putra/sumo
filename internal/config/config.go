@@ -43,15 +43,19 @@ func Load(dir string) (*Config, error) {
 // Save writes sumo.json into dir. The file is created first and encoded
 // straight into it, so an encoding error is returned to the caller instead of
 // being a branch that can never run: every field here is a string or an int.
+//
+// It is created 0644, not by os.Create's 0666: a permissive umask would
+// otherwise leave the config world-writable. Both the encode and the close are
+// returned, the encode's first, because a disk that fills between the last
+// Encode and the close is a write that never landed.
 func (c *Config) Save(dir string) error {
-	f, err := os.Create(filepath.Join(dir, FileName))
+	f, err := os.OpenFile(filepath.Join(dir, FileName), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", "  ")
-	return enc.Encode(c)
+	return errors.Join(enc.Encode(c), f.Close())
 }
 
 var bad = regexp.MustCompile(`[^a-z0-9-]+`)
