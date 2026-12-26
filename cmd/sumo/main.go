@@ -44,7 +44,9 @@ func main() {
 	}
 }
 
-func newBackend(c *config.Config) backend.Backend {
+// newBackend is a variable so a test can put a fake in its place: the real
+// one opens ssh to the server, which no test should do.
+var newBackend = func(c *config.Config) backend.Backend {
 	return &backend.SSHVPS{Cfg: c, Runner: remote.SSH{Target: c.Target, Port: c.SSHPort}, Log: os.Stderr}
 }
 

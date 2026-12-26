@@ -40,12 +40,18 @@ func Load(dir string) (*Config, error) {
 	return &c, nil
 }
 
+// Save writes sumo.json into dir. The file is created first and encoded
+// straight into it, so an encoding error is returned to the caller instead of
+// being a branch that can never run: every field here is a string or an int.
 func (c *Config) Save(dir string) error {
-	b, err := json.MarshalIndent(c, "", "  ")
+	f, err := os.Create(filepath.Join(dir, FileName))
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, FileName), append(b, '\n'), 0o644)
+	defer f.Close()
+	enc := json.NewEncoder(f)
+	enc.SetIndent("", "  ")
+	return enc.Encode(c)
 }
 
 var bad = regexp.MustCompile(`[^a-z0-9-]+`)

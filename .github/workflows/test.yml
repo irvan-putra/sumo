@@ -9,4 +9,7 @@ jobs:
         with:
           go-version: stable
       - run: go vet ./...
-      - run: go test ./...
+      # The tests, and 100% statement coverage of every package with nothing
+      # excluded: ci/coverage.sh runs the unit tests and also builds and runs
+      # the command itself, which is the only way main() is measured.
+      - run: sh ci/coverage.sh
