@@ -45,6 +45,13 @@ awk 'BEGIN { print "mode: set" }
      END { for (i = 1; i <= k; i++) print order[i], stmt[order[i]], count[order[i]] + 0 }' \
     "$work/unit.out" "$work/cli.out" > "$work/cover.out"
 
+# The report is kept where the coverage record can read it: the temp dir is removed on exit, and a
+# figure that only ever existed inside it is a measurement thrown away (Irvan, 28 December 2026: a
+# red run should still publish and record its point). Written before the gate so a run below 100
+# still leaves a figure to publish.
+mkdir -p coverage
+cp "$work/cover.out" coverage/go.out
+
 go tool cover -func="$work/cover.out" | tail -n 1
 if ! awk '$1 != "mode:" && $3 + 0 == 0 { print "  " $1; bad = 1 } END { exit bad }' "$work/cover.out"; then
     echo "coverage: the blocks above ran in no test and no command run" >&2

@@ -3,6 +3,12 @@ on: [push, pull_request]
 jobs:
   go:
     runs-on: ubuntu-latest
+    # This job writes this run's coverage point into coverage-history.json and pushes it.
+    permissions:
+      contents: write
+    concurrency:
+      group: coverage-record-${{ github.repository }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -13,3 +19,33 @@ jobs:
       # excluded: ci/coverage.sh runs the unit tests and also builds and runs
       # the command itself, which is the only way main() is measured.
       - run: sh ci/coverage.sh
+      # The history lives where the work does. always(): a red run's figure is a measurement, not a
+      # verdict, and the run below its gate is the one whose history matters most (Irvan, 28
+      # December 2026). Not on pull_request: nothing to push to from a PR head.
+      - name: Record this run's coverage in the repository
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          test -f coverage/go.out || { echo "no cover profile found, so nothing was recorded"; exit 0; }
+          python3 tools/coverage_point.py --go coverage/go.out
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          git add coverage-history.json
+          if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+          git commit -q -m "chore: record this run's coverage"
+          if git push -q; then echo pushed; exit 0; fi
+          attempt=1
+          while [ "$attempt" -le 5 ]; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 tools/coverage_point.py --go coverage/go.out
+            git config user.name irvan-putra
+            git config user.email irvan.putra@gmail.com
+            git add coverage-history.json
+            if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+            git commit -q -m "chore: record this run's coverage"
+            if git push -q; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            echo "attempt ${attempt} was rejected, retrying onto the new head"
+            attempt=$((attempt + 1))
+          done
+          echo "::error::the coverage record could not be pushed after 5 attempts"
+          exit 1

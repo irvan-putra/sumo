@@ -1,1 +1,4 @@
 /sumo
+
+# the cover profile this run measured: a build output, not a source file
+coverage/
