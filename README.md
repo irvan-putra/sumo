@@ -29,6 +29,8 @@ Known limits: one server, no zero-downtime guarantee beyond the quick swap, no e
 - Not affiliated with or endorsed by Sumopod. Everything here comes from Sumopod's public documentation, read on 30 Nov 2026.
 
 - [#1 Run sumo against a real server once, and keep the transcript](https://github.com/irvan-putra/sumo/issues/1)
+- [#1 Run sumo against a real server once, and keep the transcript](https://github.com/irvan-putra/sumo/issues/1)
+- [#2 Record the coverage point: the Go profile is measured and thrown away](https://github.com/irvan-putra/sumo/issues/2)
 
 ## License
 
