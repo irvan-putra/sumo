@@ -2,8 +2,6 @@
 
 A CLI that deploys a project onto [Sumopod](https://sumopod.com/) infrastructure: run `sumo up` in a project folder and get a live URL.
 
-Live page: https://vanipy.com/sumo/
-
 ## Use (planned flow)
 
 ```
@@ -17,11 +15,9 @@ How `sumo up` works: it uploads the folder over ssh, builds with the folder's Do
 
 Known limits: one server, no zero-downtime guarantee beyond the quick swap, no env file support yet (`--env K=V` only), the default sslip.io hostnames depend on a shared public DNS service, and Railpack's local-image output on the server is assumed from its docs, not yet confirmed.
 
-
 ## Roadmap
 
 ### Status
-
 
 - Early stage. Research on what Sumopod offers and how a CLI could deploy to it: [docs/recommendation.md](docs/recommendation.md).
 - Prior art (open-source deploy tools, for reference): [docs/candidates.md](docs/candidates.md).
